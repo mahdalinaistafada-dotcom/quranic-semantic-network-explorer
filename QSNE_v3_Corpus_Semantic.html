@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QSNE v3</title>
+<style>
+body{font-family:Segoe UI,Arial;margin:0;background:#f4f6f8}
+header{background:#0f5132;color:white;padding:25px;text-align:center}
+main{max-width:1100px;margin:auto;padding:20px}
+.card{background:white;border-radius:12px;padding:20px;margin:15px 0;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+input{width:70%;padding:12px}
+button{padding:12px}
+.tab{display:inline-block;padding:8px 15px;margin-right:5px;background:#e9ecef;border-radius:8px;cursor:pointer}
+.tab.active{background:#0f5132;color:white}
+.section{display:none}
+.section.active{display:block}
+.node{display:inline-block;margin:6px;padding:10px 14px;border-radius:20px;border:1px solid #0f5132}
+.center{background:#0f5132;color:white}
+.arabic{font-size:28px;direction:rtl;text-align:right}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Qur'anic Semantic Network Explorer</h1>
+<p>Prototype Digital Humanities untuk Kajian Semantik Al-Qur'an</p>
+</header>
+
+<main>
+
+<div class="card">
+<input id="search" placeholder="Cari kata: rabb">
+<button onclick="searchWord()">Cari</button>
+</div>
+
+<div id="result" class="card" style="display:none;">
+
+<h2 id="title"></h2>
+<p><b>Jumlah Kemunculan:</b> <span id="count"></span></p>
+<p><b>Konsep:</b> <span id="concept"></span></p>
+
+<div>
+<span class="tab active" onclick="showTab('corpus')">Corpus</span>
+<span class="tab" onclick="showTab('network')">Semantic Network</span>
+<span class="tab" onclick="showTab('history')">Konteks Historis</span>
+<span class="tab" onclick="showTab('concept')">Konsep</span>
+</div>
+
+<div id="corpus" class="section active"></div>
+<div id="network" class="section"></div>
+<div id="history" class="section"></div>
+<div id="concept" class="section"></div>
+
+</div>
+
+</main>
+
+<script>
+const data={
+rabb:{
+count:980,
+concept:"Ketuhanan",
+history:"Kata rabb banyak muncul pada periode Makkiyah dan berfungsi memperkenalkan Allah sebagai pemelihara dan pengatur alam.",
+network:["alamin","rahmah","ibad","huda"],
+conceptMap:["ilah","malik","rahman","rahim"],
+verses:[
+{
+ref:"Al-Fatihah:2",
+arab:"الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
+id:"Segala puji bagi Allah, Tuhan seluruh alam."
+},
+{
+ref:"Al-Baqarah:21",
+arab:"اعْبُدُوا رَبَّكُمُ",
+id:"Sembahlah Tuhanmu."
+}
+]
+}
+};
+
+function searchWord(){
+ let w=document.getElementById("search").value.toLowerCase().trim();
+
+ if(!data[w]){
+   alert("Data belum tersedia pada prototype.");
+   return;
+ }
+
+ let d=data[w];
+
+ document.getElementById("result").style.display="block";
+ document.getElementById("title").innerText=w.toUpperCase();
+ document.getElementById("count").innerText=d.count;
+ document.getElementById("concept").innerText=d.concept;
+
+ document.getElementById("corpus").innerHTML=
+ d.verses.map(v=>
+ `<h4>${v.ref}</h4>
+ <div class='arabic'>${v.arab}</div>
+ <p>${v.id}</p>`).join("");
+
+ document.getElementById("network").innerHTML=
+ "<span class='node center'>rabb</span>"+
+ d.network.map(x=>"<span class='node'>"+x+"</span>").join("");
+
+ document.getElementById("history").innerHTML=
+ "<p>"+d.history+"</p>";
+
+ document.getElementById("concept").innerHTML=
+ "<h3>Konsep Ketuhanan</h3>"+
+ "<span class='node center'>rabb</span>"+
+ d.conceptMap.map(x=>"<span class='node'>"+x+"</span>").join("");
+}
+
+function showTab(id){
+ document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+ document.querySelectorAll(".tab").forEach(s=>s.classList.remove("active"));
+
+ document.getElementById(id).classList.add("active");
+
+ event.target.classList.add("active");
+}
+</script>
+
+</body>
+</html>
